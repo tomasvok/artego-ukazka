@@ -472,6 +472,8 @@ color: #ffffff;
   /* --- hlavička košíku --- */
   .blockcart .cart-products-count.bump{display:inline-block;animation:demoBump .4s ease}
 
+  .demo-pulse{animation:demoPulse 1.2s ease 2}
+  @keyframes demoPulse{0%,100%{box-shadow:0 0 0 0 rgba(202,164,98,.9)}50%{box-shadow:0 0 0 10px rgba(202,164,98,0)}}
   /* --- toast --- */
   #demo-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#111;color:#fff;padding:12px 18px;border-radius:10px;
     font:14px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:all .3s ease;z-index:100001;display:flex;gap:10px;align-items:center;max-width:92vw}
@@ -581,6 +583,21 @@ color: #ffffff;
     var art=btn.closest('.js-product-miniature'); if(art) change(art,1,true);
   },true);
   window.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.demo-qtyline button'); if(!q) return; e.preventDefault(); var art=q.closest('.js-product-miniature'); var d=+q.getAttribute('data-d'); change(art,d,d>0);},true);
+  // v ukázce nikam neodcházíme – odkazy na skutečný e-shop zablokujeme a nasměrujeme na tlačítko
+  function hint(){
+    var t=document.getElementById('demo-toast');
+    t.innerHTML='<span>Tohle je ukázka jen této stránky. Zkuste u produktu tlačítko <b>„Přidat do košíku“</b>.</span>';
+    t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},3200);
+    var first=document.querySelector('.js-product-miniature:not(.is-in-cart) button.add-to-cart');
+    var grid=[].filter.call(document.querySelectorAll('.js-product-miniature button.add-to-cart'),function(x){return !x.closest('.columns')});
+    var target=grid[0]||first; if(target){target.classList.remove('demo-pulse');void target.offsetWidth;target.classList.add('demo-pulse');}
+  }
+  window.addEventListener('click',function(e){
+    var l=e.target.closest&&e.target.closest('a[href], [data-link-action]'); if(!l||l.closest('#demo-bar,#demo-help')) return;
+    var h=l.getAttribute('href')||''; if(/^(tel:|mailto:)/.test(h)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); hint();
+  },true);
+  window.addEventListener('submit',function(e){ if(e.target.closest&&!e.target.closest('.js-product-miniature')){e.preventDefault();e.stopImmediatePropagation();hint();} },true);
   window.addEventListener('submit',function(e){ if(e.target.closest&&e.target.closest('.js-product-miniature')){e.preventDefault();e.stopImmediatePropagation();} },true);
 
   document.addEventListener('DOMContentLoaded',function(){
